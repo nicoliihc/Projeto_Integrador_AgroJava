@@ -28,7 +28,8 @@ public class Main {
                  4 - Consultar Histórico
                  5 - Dashboard
                  6 - Gerar Relatório de Irrigação (Umidade.csv)
-                 7 - Sair
+                 7 - Relatório da Fazenda
+                 8 - Sair
               
                  Escolha uma opção:""");
             opcao = entrada.nextInt();
@@ -110,13 +111,17 @@ public class Main {
                     break;
 
                 case 7:
+                    relatorioFazenda();
+                    break;
+
+                case 8:
                     System.out.println("\nOperação encerrada...");
                     break;
 
                 default:
                     System.out.println("\nOpção inválida!");
             }
-        } while (opcao != 8);
+        } while (opcao != 9);
 
         entrada.close();
     }
@@ -315,6 +320,81 @@ public class Main {
             System.out.println("\n--- ALERTAS ---");
             System.out.println("Critico: " + critico);
             System.out.println("Atencao: " + atencao);
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    public static void relatorioFazenda() {
+        try {
+            BufferedReader leitor = new BufferedReader(new FileReader("umidade.csv"));
+            String linha = leitor.readLine();
+
+            double soma = 0;
+            int total = 0;
+            int criticos = 0;
+            int adequados = 0;
+            int irrigacao = 0;
+
+            double menor = 0;
+            String talhaoSeco = "";
+            double maior = 0;
+            String talhaoUmido = "";
+            boolean primeiro = true;
+
+            while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(",");
+                String talhao = dados[0];
+                double valor = Double.parseDouble(dados[1]);
+
+                soma = soma + valor;
+                total++;
+
+                if (valor < 20) {
+                    criticos++;
+                    irrigacao++;
+                } else if (valor <= 30) {
+                    irrigacao++;
+                } else {
+                    adequados++;
+                }
+
+                if (primeiro) {
+                    menor = valor;
+                    talhaoSeco = talhao;
+                    maior = valor;
+                    talhaoUmido = talhao;
+                    primeiro = false;
+                } else {
+                    if (valor < menor) {
+                        menor = valor;
+                        talhaoSeco = talhao;
+                    }
+                    if (valor > maior) {
+                        maior = valor;
+                        talhaoUmido = talhao;
+                    }
+                }
+            }
+
+            leitor.close();
+
+            System.out.println("===== RELATÓRIO DA FAZENDA =====");
+            if (total > 0) {
+                int media = (int) (soma / total);
+                int percIrrigacao = (irrigacao * 100) / total;
+
+                System.out.println("\nMedia Geral: " + media + "%");
+                System.out.println("Talhoes Criticos: " + criticos);
+                System.out.println("Talhoes Adequados: " + adequados);
+                System.out.println("Necessidade de Irrigacao: " + percIrrigacao + "%");
+                System.out.println("Talhao mais seco:");
+                System.out.println(talhaoSeco + " - " + menor + "%");
+                System.out.println("Talhao mais umido:");
+                System.out.println(talhaoUmido + " - " + maior + "%");
+            } else {
+                System.out.println("Dados não cadastrados.");
+            }
         } catch (IOException e) {
             System.out.println("Erro: " + e.getMessage());
         }
