@@ -29,7 +29,8 @@ public class Main {
                  5 - Dashboard
                  6 - Gerar Relatório de Irrigação (Umidade.csv)
                  7 - Relatório da Fazenda
-                 8 - Sair
+                 8 - Exportar Relatório da Fazenda para aqruivo.txt
+                 9 - Sair
               
                  Escolha uma opção:""");
             opcao = entrada.nextInt();
@@ -115,13 +116,17 @@ public class Main {
                     break;
 
                 case 8:
+                    exportarRelatorio(data);
+                    break;
+
+                case 9:
                     System.out.println("\nOperação encerrada...");
                     break;
 
                 default:
                     System.out.println("\nOpção inválida!");
             }
-        } while (opcao != 9);
+        } while (opcao != 10);
 
         entrada.close();
     }
@@ -395,6 +400,99 @@ public class Main {
             } else {
                 System.out.println("Dados não cadastrados.");
             }
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    public static void exportarRelatorio(LocalDate data) {
+        try {
+            BufferedReader leitor = new BufferedReader(new FileReader("umidade.csv"));
+            String linha = leitor.readLine();
+
+            double soma = 0;
+            int total = 0;
+            int criticos = 0;
+            int adequados = 0;
+            int irrigacao = 0;
+
+            double menor = 0;
+            String talhaoSeco = "";
+            double maior = 0;
+            String talhaoUmido = "";
+            boolean primeiro = true;
+
+            while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(",");
+                String talhao = dados[0];
+                double valor = Double.parseDouble(dados[1]);
+
+                soma = soma + valor;
+                total++;
+
+                if (valor < 20) {
+                    criticos++;
+                    irrigacao++;
+                } else if (valor <= 30) {
+                    irrigacao++;
+                } else {
+                    adequados++;
+                }
+
+                if (primeiro) {
+                    menor = valor;
+                    talhaoSeco = talhao;
+                    maior = valor;
+                    talhaoUmido = talhao;
+                    primeiro = false;
+                } else {
+                    if (valor < menor) {
+                        menor = valor;
+                        talhaoSeco = talhao;
+                    }
+                    if (valor > maior) {
+                        maior = valor;
+                        talhaoUmido = talhao;
+                    }
+                }
+            }
+
+            leitor.close();
+
+            BufferedWriter escritor = new BufferedWriter(new FileWriter("relatorio_fazenda.txt"));
+
+            escritor.write("===== RELATORIO DA FAZENDA =====");
+            escritor.newLine();
+            escritor.write("Data: " + data);
+            escritor.newLine();
+
+            if (total > 0) {
+                int media = (int) (soma / total);
+                int percIrrigacao = (irrigacao * 100) / total;
+
+                escritor.write("Media Geral: " + media + "%");
+                escritor.newLine();
+                escritor.write("Talhoes Criticos: " + criticos);
+                escritor.newLine();
+                escritor.write("Talhoes Adequados: " + adequados);
+                escritor.newLine();
+                escritor.write("Necessidade de Irrigacao: " + percIrrigacao + "%");
+                escritor.newLine();
+                escritor.write("Talhao mais seco:");
+                escritor.newLine();
+                escritor.write(talhaoSeco + " - " + menor + "%");
+                escritor.newLine();
+                escritor.write("Talhao mais umido:");
+                escritor.newLine();
+                escritor.write(talhaoUmido + " - " + maior + "%");
+                escritor.newLine();
+            } else {
+                escritor.write("Dados não cadastrados.");
+                escritor.newLine();
+            }
+
+            escritor.close();
+            System.out.println("\nRelatório exportado para relatorio_fazenda.txt!");
         } catch (IOException e) {
             System.out.println("Erro: " + e.getMessage());
         }
