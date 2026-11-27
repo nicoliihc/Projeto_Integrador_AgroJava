@@ -48,14 +48,16 @@ public class Main {
                         }
                     }
 
-
                     registrarChuva(data, chuvas);
+                    mapaUmidade(umidade);
+
                     break;
 
 
                 case 2:
                     soma = 0;
                     int indchuva = 0;
+
 
 
                     for (int i = 0; i < chuvas.length; i++) {
@@ -127,7 +129,7 @@ public class Main {
             if (arquivoVazio) {
                 escritor.write("=== Índice de Chuva por Dia ===");
                 escritor.newLine();
-                escritor.write("Data, Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado, Média, Total");
+                escritor.write("Data, Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado, Média, Total, Talhao, Umidade");
                 escritor.newLine();
             }
             escritor.write(data + "," +
@@ -185,8 +187,13 @@ public class Main {
     public static void dashboard(){
         try {
             BufferedReader leitor = new BufferedReader(new FileReader("arquivo.csv"));
+
+
+
             leitor.readLine();
             leitor.readLine();
+
+
 
             String linha;
             double valor = 0.0;
@@ -224,6 +231,51 @@ public class Main {
             System.out.println("Volume total acumulado: " + volume + " mm");
             System.out.println("Quantidade de semanas registradas: " + semanas);
 
+
+
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    public static void mapaUmidade(double[][] umidade) {
+        try {
+            File arquivo = new File("umidade.csv");
+            boolean escreverCabecalho = !arquivo.exists() || arquivo.length() == 0;
+
+            BufferedWriter escritor = new BufferedWriter(new FileWriter(arquivo, true));
+            String[] linhas = {"A", "B", "C", "D"};
+
+            if (escreverCabecalho) {
+                escritor.write("Talhao, Umidade, Status");
+                escritor.newLine();
+            }
+
+            int i = 0;
+            while (i < umidade.length) {
+                int j = 0;
+                while (j < umidade[i].length) {
+                    String talhao = linhas[i] + (j + 1);
+                    double valor = umidade[i][j];
+                    String status;
+
+                    if (valor < 20) {
+                        status = "Critico";
+                    } else if (valor <= 30) {
+                        status = "Atencao";
+                    } else {
+                        status = "Adequado";
+                    }
+
+                    escritor.write(talhao + ", " + valor + ", " + status);
+                    escritor.newLine();
+                    j++;
+                }
+                i++;
+            }
+
+            escritor.close();
+            System.out.println("\nMapa de umidade gerado com sucesso!!");
         } catch (IOException e) {
             System.out.println("Erro: " + e.getMessage());
         }
