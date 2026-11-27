@@ -27,7 +27,8 @@ public class Main {
                  3 - Relatório de Alertas de Irrigação
                  4 - Consultar Histórico
                  5 - Dashboard
-                 6 - Sair
+                 6 - Gerar Relatório de Irrigação (Umidade.csv)
+                 7 - Sair
               
                  Escolha uma opção:""");
             opcao = entrada.nextInt();
@@ -48,8 +49,10 @@ public class Main {
                         }
                     }
 
+
                     registrarChuva(data, chuvas);
                     mapaUmidade(umidade);
+
 
                     break;
 
@@ -103,13 +106,17 @@ public class Main {
                     break;
 
                 case 6:
+                    relatorioUmidade();
+                    break;
+
+                case 7:
                     System.out.println("\nOperação encerrada...");
                     break;
 
                 default:
                     System.out.println("\nOpção inválida!");
             }
-        } while (opcao != 7);
+        } while (opcao != 8);
 
         entrada.close();
     }
@@ -276,6 +283,38 @@ public class Main {
 
             escritor.close();
             System.out.println("\nMapa de umidade gerado com sucesso!!");
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    public static void relatorioUmidade() {
+        try {
+            BufferedReader leitor = new BufferedReader(new FileReader("umidade.csv"));
+            String linha = leitor.readLine();
+
+            int critico = 0;
+            int atencao = 0;
+
+            while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(",");
+                String talhao = dados[0];
+                double valor = Double.parseDouble(dados[1]);
+
+                if (valor < 20) {
+                    critico++;
+                    System.out.println(talhao + " | Umidade: " + valor + " | Status: Critico");
+                } else if (valor <= 30) {
+                    atencao++;
+                    System.out.println(talhao + " | Umidade: " + valor + " | Status: Atencao");
+                }
+            }
+
+            leitor.close();
+
+            System.out.println("\n--- ALERTAS ---");
+            System.out.println("Critico: " + critico);
+            System.out.println("Atencao: " + atencao);
         } catch (IOException e) {
             System.out.println("Erro: " + e.getMessage());
         }
