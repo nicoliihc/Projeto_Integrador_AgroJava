@@ -16,6 +16,7 @@ public class Main {
         double soma = 0;
         LocalDate data = LocalDate.now();
 
+
         System.out.println("\n--- Sistema Integrado do Agronegócio (AgroJava) ---");
 
         do {
@@ -25,10 +26,12 @@ public class Main {
                  2 - Exibir Mapa do Campo
                  3 - Relatório de Alertas de Irrigação
                  4 - Consultar Histórico
-                 5 - Sair
+                 5 - Dashboard
+                 6 - Sair
               
                  Escolha uma opção:""");
             opcao = entrada.nextInt();
+
 
             switch (opcao) {
                 case 1:
@@ -37,6 +40,7 @@ public class Main {
                         chuvas[i] = entrada.nextDouble();
                     }
 
+
                     for (int i = 0; i < umidade.length; i++) {
                         for (int j = 0; j < umidade[i].length; j++) {
                             System.out.println("\nInforme a umidade do Talhão [" + i + "][" + j + "] ( %): ");
@@ -44,8 +48,10 @@ public class Main {
                         }
                     }
 
+
                     registrarChuva(data, chuvas);
                     break;
+
 
                 case 2:
                     soma = 0;
@@ -59,8 +65,11 @@ public class Main {
                         }
                     }
 
+
                     System.out.println("\nMédia semanal de pluviosidade: " + (soma / 7) + " mm");
                     System.out.println("\nDia com maior índice de chuva: Dia " + (indchuva + 1));
+
+
                     System.out.println("\nUmidade dos talhões:");
                     for (int i = 0; i < umidade.length; i++) {
                         for (int j = 0; j < umidade[i].length; j++) {
@@ -69,6 +78,7 @@ public class Main {
                         System.out.println();
                     }
                     break;
+
 
                 case 3:
                     System.out.println("\nAlertas de Irrigação dos Talhões:");
@@ -85,17 +95,19 @@ public class Main {
                     historico();
                     break;
 
+
                 case 5:
+                    dashboard();
+                    break;
+
+                case 6:
                     System.out.println("\nOperação encerrada...");
                     break;
 
                 default:
                     System.out.println("\nOpção inválida!");
             }
-        } while (opcao != 6);
-
-
-
+        } while (opcao != 7);
 
         entrada.close();
     }
@@ -109,6 +121,7 @@ public class Main {
 
         File arquivo = new File("arquivo.csv");
         boolean arquivoVazio = !arquivo.exists() || arquivo.length() == 0;
+
 
         try (BufferedWriter escritor = new BufferedWriter(new FileWriter(arquivo, true))) {
             if (arquivoVazio) {
@@ -130,7 +143,9 @@ public class Main {
             );
             escritor.newLine();
 
+
             System.out.println("\nO Relatório foi Gerado com Sucesso!!");
+
 
         } catch (IOException e) {
             System.out.println("Erro: " + e.getMessage());
@@ -141,41 +156,80 @@ public class Main {
     public static void historico(){
         try {
             BufferedReader leitor = new BufferedReader(new FileReader("arquivo.csv"));
+
             leitor.readLine();
             leitor.readLine();
 
             String linha;
-            double valor = 0.0;
-            String semanaMaior = "";
-            double maior = 0.0;
-
             while ((linha = leitor.readLine()) != null) {
                 String[] dados = linha.split(",");
                 String data = dados[0];
                 String media = dados[8];
                 String total = dados[9];
 
-                valor = Double.parseDouble(dados[9].split(" ")[0]);
-
                 System.out.println("\nSemana: " + data);
                 System.out.println("Média: " + media);
                 System.out.println("Total: " + total);
                 System.out.println("\n==================");
-
-                if (valor >= maior) {
-                    maior = valor;
-                    semanaMaior = dados[0];
-                }
-
             }
             leitor.close();
 
-            System.out.println("\nSemana mais chuvosa: " + semanaMaior);
-            System.out.println("Total: " + maior + " mm");
             System.out.println("\nConsulta de Histórico realizada!!");
 
         } catch (IOException e) {
             System.out.println("Erro: " + e.getMessage());
         }
     }
+
+
+    public static void dashboard(){
+        try {
+            BufferedReader leitor = new BufferedReader(new FileReader("arquivo.csv"));
+            leitor.readLine();
+            leitor.readLine();
+
+            String linha;
+            double valor = 0.0;
+            double maior = 0.0;
+            double seca = 0.0;
+            double volume = 0.0;
+            int semanas = 0;
+
+            while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(",");
+                valor = Double.parseDouble(dados[9].split(" ")[0]);
+
+                if (semanas == 0) {
+                    maior = valor;
+                    seca = valor;
+                } else {
+                    if (valor >= maior) {
+                        maior = valor;
+                    }
+                    if (valor <= seca) {
+                        seca = valor;
+                    }
+                }
+
+                volume += valor;
+                semanas++;
+            }
+
+            leitor.close();
+
+            System.out.println("========== DASHBOARD ==========");
+            System.out.println("\nMédia Geral das semanas: " + (volume / semanas));
+            System.out.println("Semana mais seca, menor chuva: " + seca + " mm");
+            System.out.println("Semana mais chuvosa, maior chuva: " + maior + " mm");
+            System.out.println("Volume total acumulado: " + volume + " mm");
+            System.out.println("Quantidade de semanas registradas: " + semanas);
+
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
 }
+
+
+
+ 
