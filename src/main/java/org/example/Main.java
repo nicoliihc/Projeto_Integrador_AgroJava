@@ -1,4 +1,4 @@
-
+//rf05
 package org.example;
 
 
@@ -7,9 +7,13 @@ import java.time.LocalDate;
 import java.util.Scanner;
 
 
+
+
 public class Main {
     static void main(String[] args) {
         Scanner entrada = new Scanner(System.in);
+
+
 
 
         double[] chuvas = new double[7];
@@ -19,18 +23,23 @@ public class Main {
         LocalDate data = LocalDate.now();
 
 
+
+
         System.out.println("\n--- Sistema Integrado do Agronegócio (AgroJava) ---");
+
+
 
 
         do {
             System.out.println("""
-                  
-                   1 - Cadastrar Dados
-                   2 - Exibir Mapa do Campo
-                   3 - Relatório de Alertas de Irrigação
-                   4 - Sair
-                  
-                   Escolha uma opção:""");
+                
+                  1 - Cadastrar Dados
+                  2 - Exibir Mapa do Campo
+                  3 - Relatório de Alertas de Irrigação
+                  4 - Consultar Histórico
+                  5 - Sair
+                
+                  Escolha uma opção:""");
             opcao = entrada.nextInt();
 
 
@@ -42,6 +51,8 @@ public class Main {
                     }
 
 
+
+
                     for (int i = 0; i < umidade.length; i++) {
                         for (int j = 0; j < umidade[i].length; j++) {
                             System.out.println("\nInforme a umidade do Talhão [" + i + "][" + j + "] ( %): ");
@@ -49,15 +60,14 @@ public class Main {
                         }
                     }
 
-
                     registrarChuva(data, chuvas);
-                    break;
 
+
+                    break;
 
                 case 2:
                     soma = 0;
                     int indchuva = 0;
-
 
                     for (int i = 0; i < chuvas.length; i++) {
                         soma += chuvas[i];
@@ -66,10 +76,8 @@ public class Main {
                         }
                     }
 
-
                     System.out.println("\nMédia semanal de pluviosidade: " + (soma / 7) + " mm");
                     System.out.println("\nDia com maior índice de chuva: Dia " + (indchuva + 1));
-
 
                     System.out.println("\nUmidade dos talhões:");
                     for (int i = 0; i < umidade.length; i++) {
@@ -79,7 +87,6 @@ public class Main {
                         System.out.println();
                     }
                     break;
-
 
                 case 3:
                     System.out.println("\nAlertas de Irrigação dos Talhões:");
@@ -92,16 +99,18 @@ public class Main {
                     }
                     break;
 
-
                 case 4:
-                    System.out.println("\nOperação encerrada...");
+                    historico();
                     break;
 
+                case 5:
+                    System.out.println("\nOperação encerrada...");
+                    break;
 
                 default:
                     System.out.println("\nOpção inválida!");
             }
-        } while (opcao != 5);
+        } while (opcao != 6);
 
 
         entrada.close();
@@ -114,10 +123,8 @@ public class Main {
             soma += chuvas[i];
         }
 
-
         File arquivo = new File("arquivo.csv");
         boolean arquivoVazio = !arquivo.exists() || arquivo.length() == 0;
-
 
         try (BufferedWriter escritor = new BufferedWriter(new FileWriter(arquivo, true))) {
             if (arquivoVazio) {
@@ -134,13 +141,43 @@ public class Main {
                     chuvas[4] + "," +
                     chuvas[5] + "," +
                     chuvas[6] + "," +
-                    (soma / 7) + "," +
-                    soma
+                    (soma / 7) + " mm," +
+                    soma + " mm"
             );
             escritor.newLine();
 
-
             System.out.println("\nO Relatório foi Gerado com Sucesso!!");
+
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+
+    public static void historico(){
+        try {
+            BufferedReader leitor = new BufferedReader(new FileReader("arquivo.csv"));
+            leitor.readLine();
+            leitor.readLine();
+
+
+            String linha;
+            while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(",");
+                String data = dados[0];
+                String media = dados[8];
+                String total = dados[9];
+
+
+                System.out.println("\nSemana: " + data);
+                System.out.println("Média: " + media);
+                System.out.println("Total: " + total);
+                System.out.println("\n==================");
+            }
+            leitor.close();
+
+
+            System.out.println("\nConsulta de Histórico realizada!!");
 
 
         } catch (IOException e) {
