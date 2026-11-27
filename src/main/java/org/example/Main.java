@@ -1,27 +1,38 @@
+
 package org.example;
 
+
+import java.io.*;
+import java.time.LocalDate;
 import java.util.Scanner;
 
+
 public class Main {
-    static void main() {
+    static void main(String[] args) {
         Scanner entrada = new Scanner(System.in);
+
 
         double[] chuvas = new double[7];
         double[][] umidade = new double[4][4];
         int opcao = 0;
+        double soma = 0;
+        LocalDate data = LocalDate.now();
+
 
         System.out.println("\n--- Sistema Integrado do Agronegócio (AgroJava) ---");
 
+
         do {
             System.out.println("""
-                
-                1 - Cadastrar Dados
-                2 - Exibir Mapa do Campo
-                3 - Relatório de Alertas de Irrigação
-                4 - Sair
-                
-                Escollha uma opção:""");
+                  
+                   1 - Cadastrar Dados
+                   2 - Exibir Mapa do Campo
+                   3 - Relatório de Alertas de Irrigação
+                   4 - Sair
+                  
+                   Escolha uma opção:""");
             opcao = entrada.nextInt();
+
 
             switch (opcao) {
                 case 1:
@@ -30,17 +41,23 @@ public class Main {
                         chuvas[i] = entrada.nextDouble();
                     }
 
+
                     for (int i = 0; i < umidade.length; i++) {
-                        for (int j = 0; j < umidade.length; j++) {
+                        for (int j = 0; j < umidade[i].length; j++) {
                             System.out.println("\nInforme a umidade do Talhão [" + i + "][" + j + "] ( %): ");
                             umidade[i][j] = entrada.nextDouble();
                         }
                     }
+
+
+                    registrarChuva(data, chuvas);
                     break;
 
+
                 case 2:
-                    double soma = 0;
+                    soma = 0;
                     int indchuva = 0;
+
 
                     for (int i = 0; i < chuvas.length; i++) {
                         soma += chuvas[i];
@@ -49,22 +66,25 @@ public class Main {
                         }
                     }
 
+
                     System.out.println("\nMédia semanal de pluviosidade: " + (soma / 7) + " mm");
                     System.out.println("\nDia com maior índice de chuva: Dia " + (indchuva + 1));
 
+
                     System.out.println("\nUmidade dos talhões:");
                     for (int i = 0; i < umidade.length; i++) {
-                        for (int j = 0; j < umidade.length; j++) {
+                        for (int j = 0; j < umidade[i].length; j++) {
                             System.out.print("[" + umidade[i][j] + "%] ");
                         }
                         System.out.println();
                     }
                     break;
 
+
                 case 3:
                     System.out.println("\nAlertas de Irrigação dos Talhões:");
                     for (int i = 0; i < umidade.length; i++) {
-                        for (int j = 0; j < umidade.length; j++) {
+                        for (int j = 0; j < umidade[i].length; j++) {
                             if (umidade[i][j] < 30.0) {
                                 System.out.println("\nO Talhão [" + i + "][" + j + "] precisa de irrigação");
                             }
@@ -72,10 +92,59 @@ public class Main {
                     }
                     break;
 
+
                 case 4:
                     System.out.println("\nOperação encerrada...");
                     break;
+
+
+                default:
+                    System.out.println("\nOpção inválida!");
             }
-        } while (opcao != 4);
+        } while (opcao != 5);
+
+
+        entrada.close();
+    }
+
+
+    public static void registrarChuva(LocalDate data, double[] chuvas) {
+        double soma = 0;
+        for (int i = 0; i < chuvas.length; i++) {
+            soma += chuvas[i];
+        }
+
+
+        File arquivo = new File("arquivo.csv");
+        boolean arquivoVazio = !arquivo.exists() || arquivo.length() == 0;
+
+
+        try (BufferedWriter escritor = new BufferedWriter(new FileWriter(arquivo, true))) {
+            if (arquivoVazio) {
+                escritor.write("=== Índice de Chuva por Dia ===");
+                escritor.newLine();
+                escritor.write("Data, Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado, Média, Total");
+                escritor.newLine();
+            }
+            escritor.write(data + "," +
+                    chuvas[0] + "," +
+                    chuvas[1] + "," +
+                    chuvas[2] + "," +
+                    chuvas[3] + "," +
+                    chuvas[4] + "," +
+                    chuvas[5] + "," +
+                    chuvas[6] + "," +
+                    (soma / 7) + "," +
+                    soma
+            );
+            escritor.newLine();
+
+
+            System.out.println("\nO Relatório foi Gerado com Sucesso!!");
+
+
+        } catch (IOException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
     }
 }
